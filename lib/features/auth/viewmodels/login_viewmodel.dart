@@ -1,4 +1,4 @@
-import 'package:chat_app/core/di/repository_providers.dart';
+
 import 'package:chat_app/core/helper/validation_helper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -19,21 +19,26 @@ class LoginViewModel extends ChangeNotifier {
   String _email = '';
   String _error = '';
   String _password = '';
-  String? _emailError = '';
-  String? _passwordError = '';
+  String _emailError = '';
+  String _passwordError = '';
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
-  String? get emailError => _emailError;
-  String? get error => _error;
-  String? get passwordError => _passwordError;
+  String get emailError => _emailError;
+  String get error => _error;
+  String get passwordError => _passwordError;
 
-  void updateEmail(String value) {
+  void updateEmail(String value,) {
     _email = value;
+    _emailError = Validation.validateEmail(value,) ?? '';
+    notifyListeners();
   }
+
 
   void updatePassword(String value) {
     _password = value;
+    _passwordError = Validation.validatePassword(value) ?? '';
+    notifyListeners();
   }
 
   Future<bool> login() async {
@@ -42,16 +47,16 @@ class LoginViewModel extends ChangeNotifier {
     final passwordError = Validation.validatePassword(_password);
 
     if (emailError != null || passwordError != null) {
-      _emailError = emailError;
-      _passwordError = passwordError;
+      _emailError = emailError??'';
+      _passwordError = passwordError??'';
       notifyListeners();
       return false;
     }
 
     _isLoading = true;
     notifyListeners();
-    _emailError = null;
-    _passwordError = null;
+    _emailError = '';
+    _passwordError = '';
 
     try {
       await _repo.loginUser(_email, _password);
@@ -78,8 +83,8 @@ class LoginViewModel extends ChangeNotifier {
 
   void clearErrors() {
     _error = '';
-    _emailError = null;
-    _passwordError = null;
+    _emailError = '';
+    _passwordError = '';
     notifyListeners();
   }
 }

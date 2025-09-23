@@ -1,25 +1,30 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Chat {
-  final String id;
-  final List<String> users;
+  final String chatId;
+  final String userId;       // other user ID
+  final String userName;     // other user name
+  final String userPhoto;    // other user photo
   final String lastMessage;
-  final Timestamp lastMessageTime;
+  final DateTime? lastMessageTime;
 
   Chat({
-    required this.id,
-    required this.users,
+    required this.chatId,
+    required this.userId,
+    required this.userName,
+    required this.userPhoto,
     required this.lastMessage,
-    required this.lastMessageTime,
+    this.lastMessageTime,
   });
 
-  factory Chat.fromMap(Map<String, dynamic> map, String id) {
+  factory Chat.fromMap(Map<String, dynamic> map, String chatId) {
     return Chat(
-      id: id,
-      users: List<String>.from(map['users']),
+      chatId: chatId,
+      userId: map['userId'] ?? '',
+      userName: map['userName'] ?? 'Unknown',
+      userPhoto: map['userPhoto'] ?? '',
       lastMessage: map['lastMessage'] ?? '',
-      lastMessageTime: map['lastMessageTime'] ?? Timestamp.now(),
+      lastMessageTime: (map['lastMessageTime'] as Timestamp?)?.toDate(),
     );
   }
 }

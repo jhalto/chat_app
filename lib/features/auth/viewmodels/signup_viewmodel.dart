@@ -32,19 +32,22 @@ class SignupViewModel extends ChangeNotifier {
   String get error => _error;
   String get passwordError => _passwordError;
 
-  void updateEmail(String value) {
-    _email = value;
-    _emailError = Validation.validateEmail(value) ?? '';
-  }
-
   void updateName(String value) {
     _name = value;
     _nameError = Validation.validateName(value) ?? '';
+    notifyListeners();
   }
+ void updateEmail(String value,) {
+    _email = value;
+    _emailError = Validation.validateEmail(value,) ?? '';
+    notifyListeners();
+  }
+
 
   void updatePassword(String value) {
     _password = value;
     _passwordError = Validation.validatePassword(value) ?? '';
+    notifyListeners();
   }
 
   Future<bool> register() async {

@@ -1,11 +1,12 @@
 import 'package:chat_app/core/const/app_colors.dart';
 import 'package:chat_app/core/const/app_text_style.dart';
 import 'package:chat_app/features/chats/repository/chat_repository.dart';
+import 'package:chat_app/features/chats/viewmodels/chat_viewmodel.dart';
 import 'package:chat_app/services/auth_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class CustomChatAppbar extends ConsumerWidget implements PreferredSizeWidget {
+class CustomChatAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   const CustomChatAppbar({super.key, required this.title});
 
@@ -13,8 +14,7 @@ class CustomChatAppbar extends ConsumerWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.read(chatRepositoryProvider);
+  Widget build(BuildContext context,) {
 
     return AppBar(
       automaticallyImplyLeading: false,
@@ -32,7 +32,10 @@ class CustomChatAppbar extends ConsumerWidget implements PreferredSizeWidget {
           Expanded(
             child: SizedBox(
               height: 30,
-              child: TextField(
+              child:Consumer(builder: (context, ref, child) {
+                final vm = ref.watch(chatViewmodelProvider.notifier);
+                return TextField(
+                 
                 cursorColor: AppColors.primaryColor,
                 decoration: const InputDecoration(
                   contentPadding: EdgeInsets.zero,
@@ -40,6 +43,7 @@ class CustomChatAppbar extends ConsumerWidget implements PreferredSizeWidget {
                   filled: true,
                   hintText: "Search",
                   hintStyle: bodyMedium,
+                  
                   fillColor: AppColors.whiteColor,
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
@@ -51,15 +55,15 @@ class CustomChatAppbar extends ConsumerWidget implements PreferredSizeWidget {
                   ),
                 ),
                 onChanged: (value) async {
-                  if (value.isNotEmpty) {
-                    final results = await repo.searchUsers(value);
-                    // For now, just print results to console
-                    debugPrint("Found users: $results");
-
-                    // TODO: You can show a dropdown or navigate to a search results page
-                  }
+                   if(value.isEmpty){
+                    vm.clearSearch();
+                   }
+                    ref.read(chatViewmodelProvider.notifier).updateSearchQuery(value);
+                  
+                    
                 },
-              ),
+              ); 
+              },) 
             ),
           ),
         ],

@@ -16,7 +16,7 @@ class Routes {
       case signup:
         return MaterialPageRoute(builder: (context) => const SignupView());
       case chatlist:
-        return MaterialPageRoute(builder: (context) => const ChatView());
+        return MaterialPageRoute(builder: (context) => const ChatListView());
       default:
         return MaterialPageRoute(
           builder: (context) =>
